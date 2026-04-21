@@ -1,0 +1,64 @@
+---
+title: "How to Install Andrej Karpathy Skills in Your Project"
+description: "Add the four behavioral guidelines to Claude Code globally via plugin, or per-project by copying CLAUDE.md into any repository root."
+---
+
+There are two ways to install Andrej Karpathy Skills. The Claude Code plugin installs the guidelines globally so they apply across all your projects automatically. The `CLAUDE.md` method gives you per-project control and works with any tool that reads that file, including Cursor.
+
+<Tabs>
+  <Tab title="Claude Code Plugin">
+    The plugin method is recommended for most users. It installs the guidelines once and makes them active in every Claude Code session without any per-project setup.
+
+    <Steps>
+      <Step title="Add the marketplace">
+        In Claude Code, run the following command to register the plugin marketplace:
+
+        ```bash
+        /plugin marketplace add forrestchang/andrej-karpathy-skills
+        ```
+      </Step>
+      <Step title="Install the plugin">
+        Install the behavioral guidelines as a named plugin:
+
+        ```bash
+        /plugin install andrej-karpathy-skills@karpathy-skills
+        ```
+      </Step>
+      <Step title="Confirm it's active">
+        The guidelines are now active globally. Every Claude Code session will apply the Think Before Coding, Simplicity First, Surgical Changes, and Goal-Driven Execution principles without any additional setup per project.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Per-Project CLAUDE.md">
+    If you prefer to version the guidelines alongside your code, or want to customize them per project, copy `CLAUDE.md` directly into the repository root.
+
+    <Steps>
+      <Step title="New project">
+        Download the file as your project's `CLAUDE.md`:
+
+        ```bash
+        curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
+        ```
+      </Step>
+      <Step title="Existing project (append)">
+        If you already have a `CLAUDE.md`, append the guidelines to it without overwriting your existing content:
+
+        ```bash
+        echo "" >> CLAUDE.md
+        curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
+        ```
+      </Step>
+      <Step title="Commit the file">
+        Commit `CLAUDE.md` to your repository so the guidelines apply for every contributor and CI environment that uses Claude Code.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Using with Cursor
+
+The same guidelines work in Cursor via a committed project rule. See the [Cursor setup guide](/guides/cursor) for instructions on enabling the rule in new and existing projects.
+
+<Note>
+  These guidelines bias toward **caution over speed**. For trivial tasks — simple typo fixes, obvious one-liners — use judgment. Not every change needs the full rigor. The goal is reducing costly mistakes on non-trivial work, not slowing down simple tasks.
+</Note>

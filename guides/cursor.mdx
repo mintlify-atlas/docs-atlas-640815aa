@@ -1,0 +1,112 @@
+---
+title: "Apply the Karpathy Behavioral Guidelines in Cursor"
+description: "How to apply the committed Cursor project rule in this repo, copy it to another project, and understand how it differs from Claude Code."
+---
+
+This guide explains how the Karpathy behavioral guidelines are wired into Cursor through a committed project rule, how to carry that rule into your own projects, and how the Cursor setup compares to the Claude Code approach.
+
+## In this repository
+
+The file `.cursor/rules/karpathy-guidelines.mdc` is committed to the repository with `alwaysApply: true`. No extra installation is required.
+
+<Steps>
+  <Step title="Open the folder in Cursor">
+    Open the repository root in Cursor as you would any project.
+  </Step>
+  <Step title="Confirm the rule is active">
+    Go to **Settings → Rules** (or the project rules UI). The `karpathy-guidelines` rule should appear in the list, already enabled.
+  </Step>
+  <Step title="Start working">
+    The four principles apply automatically to every chat and Composer session in this project. No further configuration is needed.
+  </Step>
+</Steps>
+
+<Note>
+The `alwaysApply: true` flag means Cursor injects the rule into every request without you having to reference it manually.
+</Note>
+
+## Use the same guidelines in another project
+
+<Tabs>
+  <Tab title="Cursor">
+    Copy the committed rule file into the target project's `.cursor/rules/` directory.
+
+    <Steps>
+      <Step title="Create the rules directory if it doesn't exist">
+        ```bash
+        mkdir -p your-project/.cursor/rules
+        ```
+      </Step>
+      <Step title="Copy the rule file">
+        ```bash
+        cp .cursor/rules/karpathy-guidelines.mdc your-project/.cursor/rules/
+        ```
+      </Step>
+      <Step title="Adjust or merge as needed">
+        Open the copied `.mdc` file and add any project-specific rules below the four principles, or adjust the tradeoff note for your team's workflow.
+      </Step>
+      <Step title="Commit the file">
+        Committing `.cursor/rules/karpathy-guidelines.mdc` ensures every contributor on the project gets the same rules automatically.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Other tools">
+    If your tool reads a root instruction file rather than a `.cursor/rules/` directory, copy `CLAUDE.md` instead:
+
+    ```bash
+    # New project
+    curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
+
+    # Existing project (append)
+    echo "" >> CLAUDE.md
+    curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
+    ```
+
+    See [Customize and Merge the Guidelines](/guides/customization) for how to add project-specific rules after merging.
+  </Tab>
+</Tabs>
+
+## As a personal skill
+
+If you want the guidelines available as a reusable skill across all your Cursor projects — rather than committed to a single repository — use `skills/karpathy-guidelines/SKILL.md`.
+
+<Steps>
+  <Step title="Locate your personal skills directory">
+    By convention this is `~/.cursor/skills/`, but use whatever layout you already use for other skills.
+  </Step>
+  <Step title="Copy or symlink the skill file">
+    ```bash
+    mkdir -p ~/.cursor/skills/karpathy-guidelines
+    cp skills/karpathy-guidelines/SKILL.md ~/.cursor/skills/karpathy-guidelines/
+    ```
+
+    A symlink keeps the personal skill in sync with updates to the repository:
+
+    ```bash
+    ln -s /path/to/repo/skills/karpathy-guidelines/SKILL.md \
+          ~/.cursor/skills/karpathy-guidelines/SKILL.md
+    ```
+  </Step>
+</Steps>
+
+## Claude Code vs Cursor
+
+The guidelines themselves are identical — the difference is only in how each tool picks them up.
+
+<Tabs>
+  <Tab title="Claude Code">
+    - Install via the plugin marketplace using the `/plugin` commands described in the README.
+    - The plugin exposes the skill from this repository and makes it available across all your projects without per-project file copying.
+    - Per-project use can rely directly on `CLAUDE.md` in the repository root.
+    - Claude Code reads `CLAUDE.md` automatically; no special rule format is needed.
+  </Tab>
+  <Tab title="Cursor">
+    - Use the committed `.cursor/rules/karpathy-guidelines.mdc` file as described above.
+    - Cursor does **not** read `.claude-plugin/` or `CLAUDE.md` by default — the `.mdc` rule file is required.
+    - `alwaysApply: true` in the frontmatter of the `.mdc` file is what makes Cursor inject the rules automatically.
+  </Tab>
+</Tabs>
+
+<Note>
+When you change the four principles, keep `CLAUDE.md` and `.cursor/rules/karpathy-guidelines.mdc` in sync. If you also publish a skill, update `skills/karpathy-guidelines/SKILL.md` to match.
+</Note>

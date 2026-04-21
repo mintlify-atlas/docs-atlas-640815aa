@@ -1,0 +1,92 @@
+---
+title: "Customize and Merge the Karpathy CLAUDE.md Guidelines"
+description: "How to add project-specific rules to CLAUDE.md, adjust the caution-vs-speed tradeoff, and merge with an existing instruction file."
+---
+
+The guidelines in `CLAUDE.md` are intentionally general — they address universal LLM failure modes rather than any particular stack or team convention. They are designed to be merged with your own project-specific instructions so the two sets of rules live together and reinforce each other.
+
+## Adding project-specific rules
+
+After copying or appending `CLAUDE.md`, add a new section at the bottom with any rules that are specific to your project. This keeps the general principles separate from your team conventions while ensuring Claude reads them together.
+
+```markdown
+## Project-Specific Guidelines
+
+- Use TypeScript strict mode
+- All API endpoints must have tests
+- Follow the existing error handling patterns in `src/utils/errors.ts`
+```
+
+Claude Code reads the entire file on each session, so your project rules get the same weight as the four core principles.
+
+## Adjusting the tradeoff
+
+<Warning>
+These guidelines bias toward **caution over speed**. For trivial tasks — simple typo fixes, obvious one-liners — applying the full rigor slows you down without reducing risk. Use judgment.
+</Warning>
+
+The tradeoff is stated explicitly at the top of `CLAUDE.md`:
+
+```markdown
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+```
+
+You can adjust this for your team. If your project moves fast and most changes are low-stakes, you might loosen the "Think Before Coding" principle by noting that clarifying questions are only needed when scope is genuinely ambiguous. If your project is safety-critical, you might tighten "Surgical Changes" by explicitly forbidding any unrequested refactoring.
+
+The goal is reducing costly mistakes on non-trivial work, not slowing down simple tasks. Edit the tradeoff note to reflect where your project sits on that spectrum.
+
+## Merging with existing CLAUDE.md
+
+If you already have a `CLAUDE.md`, append the guidelines rather than overwriting:
+
+<Tabs>
+  <Tab title="Append (existing file)">
+    ```bash
+    echo "" >> CLAUDE.md
+    curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
+    ```
+
+    This preserves everything already in your file and adds the four principles after it. Review the result to resolve any conflicts or redundancies between your existing rules and the new ones.
+  </Tab>
+  <Tab title="New file">
+    ```bash
+    curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
+    ```
+
+    This creates a fresh `CLAUDE.md`. Add your project-specific section at the bottom after the download.
+  </Tab>
+</Tabs>
+
+After merging, a typical `CLAUDE.md` looks like this:
+
+```markdown
+# CLAUDE.md
+
+Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+...
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+...
+
+---
+
+## Project-Specific Guidelines
+
+- Use TypeScript strict mode
+- All API endpoints must have tests
+- Follow the existing error handling patterns in `src/utils/errors.ts`
+```
+
+<Tip>
+You can tell whether the guidelines are working by watching your diffs: fewer unnecessary changes, simpler first implementations, and clarifying questions that arrive before implementation rather than after a mistake.
+</Tip>

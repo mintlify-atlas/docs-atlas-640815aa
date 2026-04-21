@@ -1,0 +1,258 @@
+---
+title: "LLM Coding Anti-Patterns: Reference Guide and Fixes"
+description: "A reference guide to the systematic failure modes LLMs exhibit when coding, with concrete wrong and correct examples for each of the four principles."
+---
+
+LLM anti-patterns are systematic failure modes that appear repeatedly when language models write, review, or refactor code. They are not random errors — they follow predictable shapes: silent assumptions, unnecessary abstractions, unasked-for edits, and vague plans without verification. The four principles in the `karpathy-guidelines` skill each target one of these failure modes directly.
+
+<AccordionGroup>
+  <Accordion title="Think Before Coding — hidden assumptions and silent choices">
+    **Anti-pattern:** The model picks an interpretation silently and runs with it, making decisions about file format, scope, field names, or approach without surfacing them to the user.
+
+    **Wrong — silently assumes everything**
+
+    ```python
+    def export_users(format='json'):
+        """Export all users to a file."""
+        users = User.query.all()
+        
+        if format == 'json':
+            with open('users.json', 'w') as f:
+                json.dump([u.to_dict() for u in users], f)
+        elif format == 'csv':
+            with open('users.csv', 'w') as f:
+                writer = csv.DictWriter(f, fieldnames=['id', 'email', 'name'])
+                writer.writeheader()
+                writer.writerows([u.to_dict() for u in users])
+        
+        return f"Exported {len(users)} users"
+    ```
+
+    Problems: assumes export scope (all users, no pagination), assumes file location, assumes which fields to include, and assumes CSV fieldnames without checking the actual data structure.
+
+    **Correct — surface assumptions before implementing**
+
+    ```
+    Before implementing, I need to clarify:
+
+    1. **Scope**: Export all users or filtered subset? (privacy implications)
+    2. **Format**: You mentioned "export" - did you mean:
+       - Download file in browser?
+       - Background job with email notification?
+       - API endpoint returning data?
+    3. **Fields**: Which user fields? (some might be sensitive)
+    4. **Volume**: How many users typically? (affects approach)
+
+    Simplest approach: Add an API endpoint that returns paginated JSON.
+    Would need more info for file-based exports.
+
+    What's your preference?
+    ```
+
+    **Fix:** List every assumption explicitly. When multiple interpretations exist, present them with estimated effort — don't pick silently.
+  </Accordion>
+
+  <Accordion title="Simplicity First — over-abstraction and speculative features">
+    **Anti-pattern:** The model adds abstractions, configuration systems, caching, validation, and notification hooks that nobody asked for, producing far more code than the problem requires.
+
+    **Wrong — strategy pattern for a single calculation**
+
+    ```python
+    from abc import ABC, abstractmethod
+    from enum import Enum
+    from typing import Protocol, Union
+    from dataclasses import dataclass
+
+    class DiscountStrategy(ABC):
+        @abstractmethod
+        def calculate(self, amount: float) -> float:
+            pass
+
+    class PercentageDiscount(DiscountStrategy):
+        def __init__(self, percentage: float):
+            self.percentage = percentage
+        
+        def calculate(self, amount: float) -> float:
+            return amount * (self.percentage / 100)
+
+    class FixedDiscount(DiscountStrategy):
+        def __init__(self, fixed_amount: float):
+            self.fixed_amount = fixed_amount
+        
+        def calculate(self, amount: float) -> float:
+            return min(self.fixed_amount, amount)
+
+    @dataclass
+    class DiscountConfig:
+        strategy: DiscountStrategy
+        min_purchase: float = 0.0
+        max_discount: float = float('inf')
+
+    class DiscountCalculator:
+        def __init__(self, config: DiscountConfig):
+            self.config = config
+        
+        def apply_discount(self, amount: float) -> float:
+            if amount < self.config.min_purchase:
+                return 0
+            discount = self.config.strategy.calculate(amount)
+            return min(discount, self.config.max_discount)
+
+    # Usage requires 30+ lines of setup for a simple calculation
+    ```
+
+    **Correct — one function until complexity is actually needed**
+
+    ```python
+    def calculate_discount(amount: float, percent: float) -> float:
+        """Calculate discount amount. percent should be 0-100."""
+        return amount * (percent / 100)
+
+    # Usage
+    discount = calculate_discount(100.0, 10.0)  # $10 off
+    ```
+
+    Add multiple discount types only when that requirement actually arrives. Refactor then.
+
+    **Fix:** Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify. Write 50 lines, not 200.
+
+    <Tip>
+      "No features beyond what was asked. No abstractions for single-use code. No 'flexibility' or 'configurability' that wasn't requested."
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Surgical Changes — drive-by refactoring and style drift">
+    **Anti-pattern:** While fixing a specific bug, the model also reformats whitespace, changes quote style, adds type hints, rewrites comments, and adds new validation logic for unrelated fields.
+
+    **Wrong — too much changed while fixing empty email bug**
+
+    ```diff
+      def validate_user(user_data):
+    -     # Check email format
+    -     if not user_data.get('email'):
+    +     """Validate user data."""
+    +     email = user_data.get('email', '').strip()
+    +     
+    +     # Validate email
+    +     if not email:
+              raise ValueError("Email required")
+    -     
+    -     # Basic email validation
+    -     if '@' not in user_data['email']:
+    +     if '@' not in email or '.' not in email.split('@')[1]:
+              raise ValueError("Invalid email")
+          
+    -     # Check username
+    -     if not user_data.get('username'):
+    +     # Validate username
+    +     username = user_data.get('username', '').strip()
+    +     if not username:
+              raise ValueError("Username required")
+    +     if len(username) < 3:
+    +         raise ValueError("Username too short")
+    +     if not username.isalnum():
+    +         raise ValueError("Username must be alphanumeric")
+          
+          return True
+    ```
+
+    Problems: "improved" email validation beyond the bug fix, added username validation nobody asked for, changed comments, added a docstring.
+
+    **Correct — only the lines that fix empty email handling**
+
+    ```diff
+      def validate_user(user_data):
+          # Check email format
+    -     if not user_data.get('email'):
+    +     email = user_data.get('email', '')
+    +     if not email or not email.strip():
+              raise ValueError("Email required")
+          
+          # Basic email validation
+    -     if '@' not in user_data['email']:
+    +     if '@' not in email:
+              raise ValueError("Invalid email")
+          
+          # Check username
+          if not user_data.get('username'):
+              raise ValueError("Username required")
+          
+          return True
+    ```
+
+    **Fix:** Every changed line must trace directly to the user's request. Match existing style even if you'd do it differently. If you notice unrelated issues, mention them — don't fix them.
+
+    <Warning>
+      When your changes create orphans (unused imports, variables, or functions), remove those. Do not remove pre-existing dead code unless explicitly asked.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="Goal-Driven Execution — vague plans without verification">
+    **Anti-pattern:** The model describes work in terms of vague activities ("review", "improve", "test the changes") rather than defining concrete, verifiable success criteria up front.
+
+    **Wrong — vague approach to fixing authentication**
+
+    ```
+    I'll fix the authentication system by:
+    1. Reviewing the code
+    2. Identifying issues
+    3. Making improvements
+    4. Testing the changes
+
+    [Proceeds to make changes without clear success criteria]
+    ```
+
+    **Correct — verifiable goals with explicit check steps**
+
+    ```
+    To "fix authentication," I need to define success criteria. 
+    What specific issue are we solving?
+
+    If the issue is "users stay logged in after password change":
+
+    Plan:
+    1. Write test: Change password → verify old session invalidated
+       Verify: Test fails (reproduces bug)
+
+    2. Implement: Invalidate sessions on password change
+       Verify: Test passes
+
+    3. Check edge cases: Multiple active sessions, concurrent changes
+       Verify: Additional tests pass
+
+    4. Verify no regression: Existing auth tests still pass
+       Verify: Full test suite green
+
+    Current test coverage for auth: [shows coverage]
+    What's the specific auth issue you're seeing?
+    ```
+
+    **Fix:** Transform every task into a verifiable goal. "Fix the bug" becomes "write a test that reproduces it, then make it pass." Strong success criteria let the model loop independently; weak criteria ("make it work") require constant clarification.
+  </Accordion>
+</AccordionGroup>
+
+## Anti-patterns summary
+
+| Principle | Anti-Pattern | Fix |
+|-----------|-------------|-----|
+| Think Before Coding | Silently assumes file format, fields, scope | List assumptions explicitly, ask for clarification |
+| Simplicity First | Strategy pattern for single discount calculation | One function until complexity is actually needed |
+| Surgical Changes | Reformats quotes, adds type hints while fixing bug | Only change lines that fix the reported issue |
+| Goal-Driven Execution | "I'll review and improve the code" | "Write test for bug X → make it pass → verify no regressions" |
+
+## Key insight
+
+The "overcomplicated" examples aren't obviously wrong — they follow design patterns and best practices. The problem is **timing**: they add complexity before it's needed.
+
+Premature complexity:
+
+- Makes code harder to understand
+- Introduces more bugs
+- Takes longer to implement
+- Is harder to test
+
+The simple versions are easier to understand, faster to implement, easier to test, and can be refactored later when complexity is actually needed.
+
+<Note>
+Good code is code that solves today's problem simply, not tomorrow's problem prematurely.
+</Note>

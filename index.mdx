@@ -1,97 +1,64 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Andrej Karpathy Skills: Better LLM Coding Behavior"
+description: "Four behavioral guidelines for Claude Code and Cursor derived from Andrej Karpathy's observations on the most costly recurring LLM coding pitfalls."
 ---
 
-## Setting up
+Andrej Karpathy Skills is a drop-in `CLAUDE.md` file and Claude Code plugin that gives your AI coding assistant four concrete behavioral principles — drawn from Andrej Karpathy's observations on how LLMs go wrong when writing code. Install it once and your assistant will ask before assuming, write minimal code, touch only what it needs to, and define verifiable goals before starting work.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Get started" icon="rocket" href="/introduction">
+    Learn what the guidelines solve and how to apply them to your workflow.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="download" href="/installation">
+    Install as a Claude Code plugin or drop a CLAUDE.md into any project.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="The four principles" icon="list-check" href="/principles/think-before-coding">
+    Understand each principle and when it applies.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Real-world examples" icon="code" href="/guides/examples">
+    See before-and-after code comparisons for each principle.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## The four principles
 
-Everything you need to create world-class documentation.
+These guidelines directly address the most common LLM coding mistakes, as observed by Andrej Karpathy.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Think Before Coding" icon="brain" href="/principles/think-before-coding">
+    Surface assumptions, present tradeoffs, ask when confused — before writing a single line.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Simplicity First" icon="minimize" href="/principles/simplicity-first">
+    Write the minimum code that solves the problem. Nothing speculative, nothing unasked for.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Surgical Changes" icon="scalpel" href="/principles/surgical-changes">
+    Touch only what you must. Match existing style. Clean up only your own mess.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Goal-Driven Execution" icon="bullseye-arrow" href="/principles/goal-driven-execution">
+    Define verifiable success criteria and loop until they are met.
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Quick install
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Add the marketplace">
+    In Claude Code, add the plugin marketplace:
+    ```bash
+    /plugin marketplace add forrestchang/andrej-karpathy-skills
+    ```
+  </Step>
+  <Step title="Install the plugin">
+    Install the behavioral guidelines as a global plugin:
+    ```bash
+    /plugin install andrej-karpathy-skills@karpathy-skills
+    ```
+  </Step>
+  <Step title="Start coding">
+    The guidelines are now active across all your projects. Your assistant will think before coding, keep things simple, make surgical changes, and work toward verifiable goals.
+  </Step>
+</Steps>
+
+<Note>
+  Prefer per-project control? Copy `CLAUDE.md` directly into any project root. See the [installation guide](/installation) for all options including Cursor support.
+</Note>

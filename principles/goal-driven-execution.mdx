@@ -1,0 +1,55 @@
+---
+title: "Goal-Driven Execution: Define Verifiable Success Criteria"
+description: "Convert vague tasks into verifiable goals. Success criteria up front let the LLM loop independently and eliminate mid-implementation clarification stops."
+---
+
+"Loop until verified" means converting a task from an imperative instruction into a declarative goal with a clear finish line. When success criteria are concrete and testable, an LLM can execute a multi-step task end-to-end, check its own output against the criteria, and keep iterating without stopping to ask "did I do it right?" When success criteria are vague ("make it work", "fix the auth system"), every ambiguity becomes a decision point that requires human input. The "Goal-Driven Execution" principle is about front-loading that definition work so the execution loop can run clean.
+
+## Transforming tasks into verifiable goals
+
+The pattern is consistent: take an imperative description and restate it as a testable outcome.
+
+| Instead of... | Transform to... |
+|---|---|
+| "Add validation" | "Write tests for invalid inputs, then make them pass" |
+| "Fix the bug" | "Write a test that reproduces it, then make it pass" |
+| "Refactor X" | "Ensure tests pass before and after" |
+
+The transformed version doesn't just describe what to do — it defines what "done" looks like. That definition is what enables autonomous looping.
+
+## The multi-step plan format
+
+For tasks with more than one step, state a brief plan before starting. Each step should name what it does and how to verify it completed correctly:
+
+```text
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+A concrete example for adding rate limiting:
+
+```text
+1. Add basic in-memory rate limiting (single endpoint)
+   verify: 100 requests → first 10 succeed, rest get 429
+
+2. Extract to middleware (apply to all endpoints)
+   verify: rate limits apply to /users and /posts; existing tests pass
+
+3. Add Redis backend (for multi-server support)
+   verify: rate limit persists across app restarts; two instances share counter
+```
+
+Each step is independently verifiable and deployable. That granularity is what makes the loop reliable.
+
+## Karpathy's key insight
+
+From Andrej Karpathy:
+
+> "LLMs are exceptionally good at looping until they meet specific goals... Don't tell it what to do, give it success criteria and watch it go."
+
+The principle captures exactly this: the value isn't in giving better instructions, it's in giving better goals. Strong success criteria let the LLM loop independently. Weak criteria ("make it work") require constant clarification.
+
+<Note>
+Not every task needs the full treatment. For trivial changes — a typo fix, an obvious one-liner — a formal plan with verification steps would be overkill. These guidelines bias toward caution over speed. For non-trivial work, the upfront investment in defining success criteria pays off by eliminating mid-execution course corrections.
+</Note>

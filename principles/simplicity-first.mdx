@@ -1,0 +1,28 @@
+---
+title: "Simplicity First: Minimum Code, Nothing Speculative"
+description: "Write the minimum code that solves today's problem. No speculative features, no single-use abstractions, and no configurability that was not asked for."
+---
+
+LLMs have a strong pull toward overengineering. Given the chance, they'll reach for abstract base classes, configurable registries, and pluggable strategy patterns — even when a single function would do. Karpathy called this out directly: models "really like to overcomplicate code and APIs, bloat abstractions... implement a bloated construction over 1000 lines when 100 would do." The "Simplicity First" principle is the counterweight: write the minimum code that solves the problem, and nothing else.
+
+## The rules
+
+- **No features beyond what was asked.** If the request doesn't mention it, don't build it.
+- **No abstractions for single-use code.** An abstraction only earns its place when it's used in more than one place. Build the concrete case first.
+- **No "flexibility" or "configurability" that wasn't requested.** Parameters, flags, and extension points that nobody asked for are future bugs in disguise.
+- **No error handling for impossible scenarios.** Handle the errors that can actually happen given the code's actual callers and context.
+- **If you write 200 lines and it could be 50, rewrite it.** The line count itself is a signal. Take it seriously.
+
+<Tip>
+**The senior engineer test:** Before submitting, ask: "Would a senior engineer look at this and say it's overcomplicated?" If yes, simplify. This question cuts through a lot of well-intentioned but unnecessary abstraction.
+</Tip>
+
+## When to add complexity
+
+Simplicity First is not a rule against complexity — it's a rule against *premature* complexity. Add abstraction, configurability, or generalization when:
+
+- The same logic genuinely needs to run in more than one place (not just "might someday").
+- A requirement arrives that makes the simpler version insufficient.
+- You are explicitly asked to make something extensible.
+
+The key insight from the examples: the "overcomplicated" versions aren't obviously wrong — they follow real design patterns. The problem is timing. They add complexity before it's needed, which makes code harder to understand, introduces more bugs, takes longer to implement, and is harder to test. The simple version can always be refactored later. The over-abstracted version is much harder to simplify.

@@ -1,0 +1,40 @@
+---
+title: "Think Before Coding: Surface Assumptions and Tradeoffs"
+description: "Stop LLMs from silently picking wrong interpretations. Enforce explicit assumptions, surface tradeoffs, and ask for clarification before writing a single line."
+---
+
+LLMs have a tendency to pick an interpretation of your request and run with it — silently. They make assumptions about scope, format, data shape, and intent without surfacing them. The result is code that confidently solves the wrong problem. The "Think Before Coding" principle directly addresses what Andrej Karpathy identified as one of the core failure modes of LLM coding assistants: hidden confusion and unspoken tradeoffs.
+
+## The four rules
+
+Before implementing anything, apply these four checks:
+
+- **State assumptions explicitly.** If uncertain about scope, format, or intent, name the assumption out loud. If still uncertain, ask rather than guess.
+- **Present multiple interpretations.** When ambiguity exists, list the plausible readings and their implications — don't pick one silently.
+- **Push back when warranted.** If a simpler approach exists or the request seems overscoped, say so. Advocacy for the simpler path is part of the job.
+- **Stop when confused.** If something is genuinely unclear, name exactly what is confusing and ask for clarification before proceeding.
+
+<Tip>
+The failure mode isn't producing wrong code — it's producing confident wrong code. Surfacing confusion before writing anything is always cheaper than rewriting after.
+</Tip>
+
+## Why this matters
+
+From Andrej Karpathy's original observations:
+
+> "The models make wrong assumptions on your behalf and just run along with them without checking. They don't manage their confusion, don't seek clarifications, don't surface inconsistencies, don't present tradeoffs, don't push back when they should."
+
+This isn't an edge case. It's the default behavior of a model optimizing to appear helpful. The principle exists to counteract that bias.
+
+## How to apply it
+
+When you receive a request, before writing any code:
+
+1. Write out what you're assuming about the request — scope, format, expected behavior, edge cases.
+2. If there are two or more reasonable interpretations, present them with brief tradeoffs (e.g., effort, performance, user impact).
+3. If an obviously simpler path exists, name it and ask whether the more complex path is intentional.
+4. If any part of the request is genuinely ambiguous, stop and ask a focused question — not a list of ten questions, but the one question that unblocks you most.
+
+<Note>
+This principle is intentionally conservative. For a trivial one-liner or an unambiguous fix, you don't need a full clarification ceremony. Use judgment — the goal is to prevent costly wrong-direction work on non-trivial tasks, not to slow down obvious ones.
+</Note>

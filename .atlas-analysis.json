@@ -1,0 +1,57 @@
+{
+  "projectType": "general",
+  "projectName": "Andrej Karpathy Skills",
+  "projectDescription": "A Claude Code plugin and CLAUDE.md file providing four behavioral guidelines — Think Before Coding, Simplicity First, Surgical Changes, and Goal-Driven Execution — to reduce common LLM coding pitfalls derived from Andrej Karpathy's observations.",
+  "theme": "willow",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#0a0a0a",
+  "darkColor": "#c7c7c7",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": ["introduction", "installation"]
+      },
+      {
+        "group": "The Four Principles",
+        "pages": [
+          "principles/think-before-coding",
+          "principles/simplicity-first",
+          "principles/surgical-changes",
+          "principles/goal-driven-execution"
+        ]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "guides/examples",
+          "guides/customization",
+          "guides/cursor"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/plugin",
+          "reference/anti-patterns"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Think Before Coding — surface assumptions, present tradeoffs, ask when confused",
+    "Simplicity First — minimum code to solve the problem, no speculative features",
+    "Surgical Changes — touch only what you must, match existing style",
+    "Goal-Driven Execution — define verifiable success criteria, loop until met",
+    "Claude Code plugin installable via /plugin marketplace add",
+    "Cursor rules support via .cursor/rules/karpathy-guidelines.mdc",
+    "Per-project use via CLAUDE.md drop-in file"
+  ],
+  "publicApiSurface": [
+    "/plugin marketplace add forrestchang/andrej-karpathy-skills",
+    "/plugin install andrej-karpathy-skills@karpathy-skills",
+    "CLAUDE.md — drop-in behavioral guidelines file",
+    "skills/karpathy-guidelines/SKILL.md — reusable Cursor/Claude skill",
+    ".cursor/rules/karpathy-guidelines.mdc — Cursor project rule"
+  ]
+}

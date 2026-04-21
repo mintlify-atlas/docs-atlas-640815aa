@@ -1,0 +1,28 @@
+---
+title: "Surgical Changes: Edit Only What the Request Requires"
+description: "Limit edits to lines that serve the request. Match existing style, avoid refactoring uninvolved code, and clean up only the orphans your own changes created."
+---
+
+One of the most disruptive LLM behaviors is the drive-by improvement: the model is asked to fix a bug, and alongside the fix it reformats whitespace, rewrites comments, adds type hints, improves adjacent validation, and generally "cleans things up." Each individual change might look reasonable in isolation. Together, they create a diff that's hard to review, easy to introduce regressions in, and frustrating for the person who wrote the original code. The "Surgical Changes" principle enforces a simple constraint: touch only what the request requires.
+
+## When editing existing code
+
+These rules apply any time you modify a file that already exists:
+
+- **Don't "improve" adjacent code, comments, or formatting.** If the lines next to your change use single quotes, an older API, or a style you'd do differently — leave them alone.
+- **Don't refactor things that aren't broken.** Working code that isn't part of the request is not yours to rewrite.
+- **Match existing style, even if you'd do it differently.** Quote style, spacing, naming conventions — mirror what's already there.
+- **If you notice unrelated dead code, mention it — don't delete it.** Flag it in a comment or in your response, and let the owner decide.
+
+## When your changes create orphans
+
+Surgical also means cleaning up after yourself — but only the mess you made:
+
+- **Remove imports, variables, and functions that YOUR changes made unused.** If you deleted a call site and the function is now unreachable, remove it.
+- **Don't remove pre-existing dead code unless asked.** Code that was already unused before your change is not your responsibility to clean up.
+
+<Warning>
+**The verification test:** Every changed line should trace directly to the user's request. If you can't explain why a changed line was necessary to fulfill the request, it shouldn't be in the diff.
+</Warning>
+
+This test works in both directions: it catches lines you added that weren't needed, and it catches lines you changed opportunistically. A clean diff is one where every line change has a clear, direct justification.
